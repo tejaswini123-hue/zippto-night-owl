@@ -2,11 +2,12 @@ import pandas as pd, streamlit as st
 from pathlib import Path
 st.set_page_config(page_title='Zippto Night Owl', layout='wide')
 HERE = Path(__file__).parent
+DATA = HERE/'data' if (HERE/'data'/'orders_clean.csv.gz').exists() else HERE
 
 @st.cache_data
 def load():
-    o = pd.read_csv(HERE/'data'/'orders_clean.csv.gz', parse_dates=['order_date'])
-    s = pd.read_csv(HERE/'data'/'store_nights.csv', parse_dates=['order_date'])
+    o = pd.read_csv(DATA/'orders_clean.csv.gz', parse_dates=['order_date'])
+    s = pd.read_csv(DATA/'store_nights.csv', parse_dates=['order_date'])
     s['alloc'] = s.store_cost / s.orders.where(s.orders > 0)
     o = o.merge(s[['store_id','order_date','alloc']], on=['store_id','order_date'], how='left')
     o['store_cost'] = o.alloc.where(o.period == 'night', 0).fillna(0)
