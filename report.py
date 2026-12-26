@@ -9,7 +9,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-here=Path(__file__).parent; out=here/'outputs'; R=lambda f: pd.read_csv(out/f)
+here=Path(__file__).parent; out=here/'outputs'; sqldir=here/'sql' if (here/'sql').exists() else here; R=lambda f: pd.read_csv(out/f)
 d='/usr/share/fonts/truetype/dejavu/'
 pdfmetrics.registerFont(TTFont('D',d+'DejaVuSans.ttf')); pdfmetrics.registerFont(TTFont('DB',d+'DejaVuSans-Bold.ttf'))
 pdfmetrics.registerFontFamily('D',normal='D',bold='DB',italic='D',boldItalic='DB')
@@ -37,7 +37,7 @@ B('Busier stores may deliver late or need more riders.'),
 B('The ₹25 price effect rests on the late weeks of one experiment; the fee was never tested on everyone at once.'),
 B('Day-order evidence covers 8 weeks. A slower loyalty effect would not show yet.'),PageBreak()]
 # answers
-sql=(here/'sql'/'02_questions.sql').read_text(); parts=re.split(r'(?m)^-- (Q\d+)\n',sql)[1:]
+sql=(sqldir/'02_questions.sql').read_text(); parts=re.split(r'(?m)^-- (Q\d+)\n',sql)[1:]
 ans=['316,981','Bengaluru ₹32,123,772; Mumbai ₹29,164,027; Gurugram ₹17,017,373; Hyderabad ₹16,815,853','16.89%','Night ₹475.08; day ₹575.30','Night 80.31%; day 66.58%','Night −₹21.52; day ₹97.17 (refunds not deducted)','Hyderabad (−₹52.14)','85.72% (of 8,968 night customers)','Night 2.719%; day 1.810%','3,702','102,224','Free 0.7467; control 0.6501; lift +14.85%']
 story+=[P('1. The 12 questions','Heading1'),P('SQLite syntax. The queries run on the tables built by sql/01_clean.sql.'),Spacer(1,6)]
 for (q,s),a in zip(zip(parts[::2],parts[1::2]),ans):
